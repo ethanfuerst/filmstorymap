@@ -3,7 +3,6 @@
 const YEAR_MIN = -3000;
 const YEAR_MAX = 2100;
 const DEFAULT_YEAR = 1942;
-const POPUP_FILM_LIMIT = 15;
 
 /*
  * The slider is non-linear so recent, movie-dense centuries get most of the
@@ -70,10 +69,9 @@ const countLabel = document.getElementById('count-label');
 
 let pins = [];
 
-function popupHtml(locName, films) {
+function popupContent(locName, films) {
   films.sort((a, b) => a.title.localeCompare(b.title));
   const items = films
-    .slice(0, POPUP_FILM_LIMIT)
     .map((pin) => {
       const titleUrl = pin.wiki
         ? `https://en.wikipedia.org/wiki/${pin.wiki}`
@@ -95,11 +93,7 @@ function popupHtml(locName, films) {
       );
     })
     .join('');
-  const more =
-    films.length > POPUP_FILM_LIMIT
-      ? `<p class="popup-more">+${films.length - POPUP_FILM_LIMIT} more</p>`
-      : '';
-  return `<div class="popup-loc">${escapeHtml(locName)}</div><ul class="popup-films">${items}</ul>${more}`;
+  return `<div class="popup-loc">${escapeHtml(locName)}</div><ul class="popup-films">${items}</ul>`;
 }
 
 function render(year) {
@@ -122,7 +116,7 @@ function render(year) {
   const markers = [];
   for (const films of byLocation.values()) {
     const marker = L.marker([films[0].lat, films[0].lon]);
-    marker.bindPopup(() => popupHtml(films[0].loc, films));
+    marker.bindPopup(() => popupContent(films[0].loc, films));
     markers.push(marker);
   }
   clusterGroup.clearLayers();
